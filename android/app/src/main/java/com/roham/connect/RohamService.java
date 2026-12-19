@@ -277,7 +277,7 @@ public final class RohamService extends Service {
 
         @Override
         public void onPsm(int value) {
-            AppPrefs.d("PSM " + value);
+            AppLog.d("PSM " + value);
         }
 
         @Override

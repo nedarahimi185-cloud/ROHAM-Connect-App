@@ -65,11 +65,11 @@ public final class InCallServiceImpl extends InCallService {
             Uri handle = details.getHandle();
             number = handle.getSchemeSpecificPart() == null ? "" : handle.getSchemeSpecificPart();
         }
-        String name = details == null ? null : details.getDisplayName();
+        String name = details == null ? null : details.getCallerDisplayName();
         if (name != null && name.equals(number)) {
             name = null;
         }
-        boolean incoming = details == null || details.getDirection() == Call.Details.DIRECTION_INCOMING;
+        boolean incoming = details == null || details.getCallDirection() == Call.Details.DIRECTION_INCOMING;
         Session session = new Session(id, call, number, name, incoming);
         session.wasActive = call.getState() == Call.STATE_ACTIVE;
         sessions.put(id, session);

@@ -8,6 +8,7 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 
 import rikka.shizuku.Shizuku;
@@ -50,7 +51,7 @@ public final class EngineBridge {
             String apkPath = context.getPackageManager()
                     .getApplicationInfo(context.getPackageName(), 0).sourceDir;
             String command = "CLASSPATH='" + apkPath + "' app_process /system/bin com.roham.connect.EngineMain";
-            process = Shizuku.newProcess(new String[]{"sh", "-c", command}, null, null);
+            process = launchProcess(new String[]{"sh", "-c", command}, null, null);
             if (process == null) {
                 listener.onStatus("limited", "The call audio process did not start");
                 return false;
@@ -67,6 +68,17 @@ public final class EngineBridge {
             listener.onStatus("limited", "Shizuku engine: " + exception.getMessage());
             return false;
         }
+    }
+
+    private Process launchProcess(String[] command, String[] env, String directory) throws Exception {
+        Method method = Shizuku.class.getDeclaredMethod(
+                "newProcess",
+                String[].class,
+                String[].class,
+                String.class
+        );
+        method.setAccessible(true);
+        return (Process) method.invoke(null, command, env, directory);
     }
 
     private void startStdout() {

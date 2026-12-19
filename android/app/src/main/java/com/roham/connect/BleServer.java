@@ -59,12 +59,12 @@ public final class BleServer {
     private final Context context;
     private final Listener listener;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private final Fragmenter controlFragmenter = new Fragmenter();
-    private final Fragmenter dataFragmenter = new Fragmenter();
-    private final Fragmenter audioFragmenter = new Fragmenter();
-    private final Reassembler controlReassembler = new Reassembler();
-    private final Reassembler dataReassembler = new Reassembler();
-    private final Reassembler audioReassembler = new Reassembler();
+    private final FrameCodec.Fragmenter controlFragmenter = new FrameCodec.Fragmenter();
+    private final FrameCodec.Fragmenter dataFragmenter = new FrameCodec.Fragmenter();
+    private final FrameCodec.Fragmenter audioFragmenter = new FrameCodec.Fragmenter();
+    private final FrameCodec.Reassembler controlReassembler = new FrameCodec.Reassembler();
+    private final FrameCodec.Reassembler dataReassembler = new FrameCodec.Reassembler();
+    private final FrameCodec.Reassembler audioReassembler = new FrameCodec.Reassembler();
     private final PriorityBlockingQueue<NotifyJob> notifyQueue = new PriorityBlockingQueue<>();
     private final AtomicLong notifySequence = new AtomicLong();
     private final AtomicReference<CountDownLatch> notificationLatch = new AtomicReference<>();
@@ -422,7 +422,7 @@ public final class BleServer {
         return sendFramed(audioNotifyCharacteristic, envelope, 2, audioFragmenter);
     }
 
-    private boolean sendFramed(BluetoothGattCharacteristic characteristic, byte[] payload, int priority, Fragmenter fragmenter) {
+    private boolean sendFramed(BluetoothGattCharacteristic characteristic, byte[] payload, int priority, FrameCodec.Fragmenter fragmenter) {
         if (device == null || server == null || characteristic == null || payload == null) {
             return false;
         }
