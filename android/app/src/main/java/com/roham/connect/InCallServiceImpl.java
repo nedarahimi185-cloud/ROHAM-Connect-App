@@ -73,10 +73,11 @@ public final class InCallServiceImpl extends InCallService {
         Session session = new Session(id, call, number, name, incoming);
         session.wasActive = call.getState() == Call.STATE_ACTIVE;
         sessions.put(id, session);
+        final String callId = id;
         call.registerCallback(new Call.Callback() {
             @Override
             public void onStateChanged(Call changedCall, int state) {
-                Session current = sessions.get(id);
+                Session current = sessions.get(callId);
                 if (current == null) return;
                 if (state == Call.STATE_ACTIVE) {
                     current.wasActive = true;
@@ -87,7 +88,7 @@ public final class InCallServiceImpl extends InCallService {
                 if (state == Call.STATE_DISCONNECTED) {
                     return;
                 }
-                RohamRuntime.emitCall(id, stateName(state), current.number, current.name);
+                RohamRuntime.emitCall(callId, stateName(state), current.number, current.name);
             }
         }, new Handler(Looper.getMainLooper()));
         if (call.getState() == Call.STATE_RINGING) {
