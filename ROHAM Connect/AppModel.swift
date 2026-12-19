@@ -455,6 +455,7 @@ final class AppModel: ObservableObject {
                 lastError = json["message"] as? String ?? L10n.t("pairing_failed", language)
                 pairStage = isPaired ? .paired : .idle
             }
+            saveSnapshot()
         default:
             break
         }
@@ -563,6 +564,13 @@ final class AppModel: ObservableObject {
         syncing = true
         syncText = L10n.t("sync_in_progress", language)
         sendControl(["type": "sync_request", "what": what])
+        DispatchQueue.main.asyncAfter(deadline: .now() + 45) { [weak self] in
+            guard let self = self, self.syncing, !self.pendingSync.isEmpty else { return }
+            self.pendingSync.removeAll()
+            self.syncing = false
+            self.syncText = ""
+            self.lastError = L10n.t("sync_failed", self.language)
+        }
     }
 
     func sync(what: String) {
