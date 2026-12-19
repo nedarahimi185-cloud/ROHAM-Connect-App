@@ -318,7 +318,7 @@ public final class TelephonyController {
                     projection,
                     null,
                     null,
-                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " COLLATE NOCASE ASC")) {
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC")) {
                 if (cursor != null) {
                     int nameIndex = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME);
                     int numberIndex = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER);

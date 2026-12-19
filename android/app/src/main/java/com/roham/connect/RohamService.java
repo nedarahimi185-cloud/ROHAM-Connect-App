@@ -816,7 +816,9 @@ public final class RohamService extends Service {
             audioDetail = detail == null ? "" : detail;
         } else if ("stopped".equals(mode)) {
             if (engine != null) {
+                EngineBridge old = engine;
                 engine = null;
+                old.stop();
                 audioRunning = false;
                 if (callActive) {
                     AudioCore core = new AudioCore(false, new AudioCore.Listener() {

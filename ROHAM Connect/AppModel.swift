@@ -110,8 +110,11 @@ final class AppModel: ObservableObject {
         }
         audioBridge.onStatus = { [weak self] message in
             guard let self = self else { return }
-            if message.lowercased().contains("failed") || message.lowercased().contains("not available") || message.lowercased().contains("could not") {
+            let lower = message.lowercased()
+            if lower.contains("failed") || lower.contains("not available") || lower.contains("could not") {
                 self.lastError = message
+                self.audioMode = .limited
+                self.audioDetail = message
             }
         }
     }

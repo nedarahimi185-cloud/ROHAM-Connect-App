@@ -413,7 +413,7 @@ public final class BleServer {
     }
 
     public boolean sendData(byte[] envelope) {
-        return sendFramed(dataNotifyCharacteristic, envelope, 1, dataFragmenter);
+        return sendFramed(dataNotifyCharacteristic, envelope, 2, dataFragmenter);
     }
 
     public boolean sendAudio(byte[] sealed) {
@@ -423,7 +423,7 @@ public final class BleServer {
         byte[] envelope = new byte[1 + sealed.length];
         envelope[0] = 0x02;
         System.arraycopy(sealed, 0, envelope, 1, sealed.length);
-        return sendFramed(audioNotifyCharacteristic, envelope, 2, audioFragmenter);
+        return sendFramed(audioNotifyCharacteristic, envelope, 1, audioFragmenter);
     }
 
     private boolean sendFramed(BluetoothGattCharacteristic characteristic, byte[] payload, int priority, FrameCodec.Fragmenter fragmenter) {
