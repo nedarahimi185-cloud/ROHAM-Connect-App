@@ -426,9 +426,29 @@ final class AppModel: ObservableObject {
             link.clearSession()
             pendingAuth = nil
             if reason == "pair_required" {
+                if let id = pairedPeripheralID {
+                    KeychainStore.delete(service: KeychainStore.pairingService, account: id.uuidString)
+                }
+                pairingSecret = nil
+                pairedPeripheralID = nil
+                pairedDeviceName = nil
+                isPaired = false
+                link.setKnownPeripheral(nil)
+                stopAudio()
                 pinError = L10n.t("pin_required", language)
                 pairStage = .needsPIN
             } else if reason == "pin" {
+                if isPaired {
+                    if let id = pairedPeripheralID {
+                        KeychainStore.delete(service: KeychainStore.pairingService, account: id.uuidString)
+                    }
+                    pairingSecret = nil
+                    pairedPeripheralID = nil
+                    pairedDeviceName = nil
+                    isPaired = false
+                    link.setKnownPeripheral(nil)
+                    stopAudio()
+                }
                 pinError = L10n.t("pin_wrong", language)
                 pairStage = .needsPIN
             } else {
