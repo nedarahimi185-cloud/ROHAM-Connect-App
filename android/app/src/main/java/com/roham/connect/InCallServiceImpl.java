@@ -81,6 +81,9 @@ public final class InCallServiceImpl extends InCallService {
                 if (state == Call.STATE_ACTIVE) {
                     current.wasActive = true;
                 }
+                if (state == Call.STATE_RINGING) {
+                    return;
+                }
                 if (state == Call.STATE_DISCONNECTED) {
                     return;
                 }

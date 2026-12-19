@@ -21,6 +21,7 @@ final class AudioBridge {
     private var inputConverter: AVAudioConverter?
     private var sourceFormat: AVAudioFormat?
     private var tapInstalled = false
+    private var playerAttached = false
     private var accumulatedSamples: [Int16] = []
     private var encoderState = ADPCMState()
     private var sequence: UInt16 = 0
@@ -73,7 +74,10 @@ final class AudioBridge {
         sourceFormat = format
         inputConverter = converter
 
-        engine.attach(player)
+        if !playerAttached {
+            engine.attach(player)
+            playerAttached = true
+        }
         engine.connect(player, to: engine.mainMixerNode, format: targetFormat)
         engine.prepare()
 
@@ -210,6 +214,10 @@ final class AudioBridge {
         }
         player.stop()
         engine.stop()
+        if playerAttached {
+            engine.detach(player)
+            playerAttached = false
+        }
         engine.reset()
         inputConverter = nil
         sourceFormat = nil

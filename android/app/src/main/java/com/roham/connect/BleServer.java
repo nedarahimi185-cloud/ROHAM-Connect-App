@@ -373,6 +373,11 @@ public final class BleServer {
                 channel = CHANNEL_DATA;
             } else if (uuid.equals(AUDIO_WRITE)) {
                 complete = audioReassembler.add(value);
+                if (complete != null && complete.length > 0 && complete[0] == 0x02) {
+                    byte[] stripped = new byte[complete.length - 1];
+                    System.arraycopy(complete, 1, stripped, 0, stripped.length);
+                    complete = stripped;
+                }
                 channel = CHANNEL_AUDIO;
             }
             if (complete != null) {

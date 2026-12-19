@@ -349,6 +349,9 @@ public final class RohamService extends Service {
     private void handleCallEvent(String callId, String state, String number, String name) {
         if (callId == null) return;
         if ("incoming".equals(state)) {
+            if (callId.equals(activeCallId) && !callActive) {
+                return;
+            }
             activeCallId = callId;
             activeCallNumber = number;
             activeCallName = name;

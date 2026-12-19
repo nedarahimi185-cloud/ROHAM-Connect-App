@@ -38,6 +38,8 @@ final class BluetoothLink: NSObject {
     private var scanWanted = false
     private var started = false
     private var manualDisconnect = false
+    private var notifyPending: Set<CBUUID> = []
+    private var readySignaled = false
 
     private let controlReassembler = Reassembler()
     private let dataReassembler = Reassembler()
@@ -61,7 +63,8 @@ final class BluetoothLink: NSObject {
     private var l2capOutput: OutputStream?
     private var l2capReady = false
     private var l2capClosing = false
-    private let l2capQueue = DispatchQueue(label: "com.roham.connect.l2cap")
+    private let l2capReadQueue = DispatchQueue(label: "com.roham.connect.l2cap.read")
+    private let l2capWriteQueue = DispatchQueue(label: "com.roham.connect.l2cap.write")
 
     var isConnected: Bool { peripheral?.state == .connected }
     var isL2CAPReady: Bool { l2capReady }
@@ -305,25 +308,29 @@ final class BluetoothLink: NSObject {
     }
 
     private func sendL2CAP(_ packet: Data) {
-        l2capQueue.async { [weak self] in
+        l2capWriteQueue.async { [weak self] in
             guard let self = self, let output = self.l2capOutput else { return }
             var header = Data()
             header.appendUInt32BE(UInt32(packet.count))
-            header.withUnsafeBytes { raw in
-                if let base = raw.bindMemory(to: UInt8.self).baseAddress {
-                    output.write(base, maxLength: header.count)
-                }
-            }
-            packet.withUnsafeBytes { raw in
-                if let base = raw.bindMemory(to: UInt8.self).baseAddress {
-                    output.write(base, maxLength: packet.count)
-                }
+            self.writeAll(header, to: output)
+            self.writeAll(packet, to: output)
+        }
+    }
+
+    private func writeAll(_ data: Data, to output: OutputStream) {
+        data.withUnsafeBytes { raw in
+            guard let base = raw.bindMemory(to: UInt8.self).baseAddress else { return }
+            var offset = 0
+            while offset < data.count {
+                let written = output.write(base.advanced(by: offset), maxLength: data.count - offset)
+                if written <= 0 { break }
+                offset += written
             }
         }
     }
 
     private func startL2CAPReadLoop() {
-        l2capQueue.async { [weak self] in
+        l2capReadQueue.async { [weak self] in
             guard let self = self, let input = self.l2capInput else { return }
             while self.l2capReady && !self.l2capClosing {
                 guard let header = self.readExactly(input, count: 4),
@@ -423,6 +430,8 @@ extension BluetoothLink: CBCentralManagerDelegate {
         dataReassembler.reset()
         audioReassembler.reset()
         characteristics.removeAll()
+        notifyPending.removeAll()
+        readySignaled = false
         onConnected?(peripheral.name ?? "Android tablet")
         peripheral.discoverServices([RohamUUID.service])
     }
@@ -443,6 +452,8 @@ extension BluetoothLink: CBCentralManagerDelegate {
         closeL2CAP()
         self.peripheral = nil
         characteristics.removeAll()
+        notifyPending.removeAll()
+        readySignaled = false
         onDisconnected?()
         if wasKnown && !manualDisconnect {
             scheduleReconnect()
@@ -498,6 +509,7 @@ extension BluetoothLink: CBPeripheralDelegate {
             characteristics[characteristic.uuid] = characteristic
             switch characteristic.uuid {
             case RohamUUID.controlNotify, RohamUUID.dataNotify, RohamUUID.audioNotify:
+                notifyPending.insert(characteristic.uuid)
                 peripheral.setNotifyValue(true, for: characteristic)
             case RohamUUID.psm:
                 peripheral.readValue(for: characteristic)
@@ -505,7 +517,27 @@ extension BluetoothLink: CBPeripheralDelegate {
                 break
             }
         }
+        if notifyPending.isEmpty {
+            signalReady()
+        }
+    }
+
+    private func signalReady() {
+        guard !readySignaled else { return }
+        readySignaled = true
         onReady?()
+    }
+
+    func peripheral(_ peripheral: CBPeripheral,
+                    didUpdateNotificationStateFor characteristic: CBCharacteristic,
+                    error: Error?) {
+        if let error = error {
+            onError?(error.localizedDescription)
+        }
+        notifyPending.remove(characteristic.uuid)
+        if notifyPending.isEmpty {
+            signalReady()
+        }
     }
 
     func peripheral(_ peripheral: CBPeripheral,

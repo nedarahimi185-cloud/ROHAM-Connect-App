@@ -862,12 +862,10 @@ final class AppModel: ObservableObject {
     private func startAudioBridge(highQuality: Bool) {
         startingAudio = false
         audioTimeout?.cancel()
-        if highQuality && !link.isL2CAPReady {
-            return
-        }
-        audioBridge.start(highQuality: highQuality)
-        audioMode = highQuality ? .full : .limited
-        audioDetail = highQuality ? L10n.t("high_quality", language) : L10n.t("standard_quality", language)
+        let useHighQuality = highQuality && link.isL2CAPReady
+        audioBridge.start(highQuality: useHighQuality)
+        audioMode = useHighQuality ? .full : .limited
+        audioDetail = useHighQuality ? L10n.t("high_quality", language) : L10n.t("standard_quality", language)
     }
 
     private func stopAudio() {
