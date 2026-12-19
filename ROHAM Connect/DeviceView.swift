@@ -79,7 +79,7 @@ struct DeviceView: View {
                 } header: {
                     Text(app.t("sync"))
                 } footer: {
-                    Text(app.t("sync_failed"))
+                    Text(app.t("sync_hint"))
                         .font(.caption2)
                 }
 

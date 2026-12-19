@@ -62,7 +62,7 @@ struct MainTabView: View {
             }
         }
         .alert(
-            app.t("permission_needed"),
+            app.t("app_name"),
             isPresented: Binding(
                 get: { app.lastError != nil && app.connectionPhase == .connected },
                 set: { if !$0 { app.clearError() } }
