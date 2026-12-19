@@ -111,8 +111,8 @@ enum ADPCM {
         let step = stepTable[min(max(state.stepIndex, 0), stepTable.count - 1)]
         var delta = step >> 3
         if (code & 4) != 0 { delta += step }
-        if (code & 2) != 0 { delta += step >> 2 }
-        if (code & 1) != 0 { delta += step >> 4 }
+        if (code & 2) != 0 { delta += step >> 1 }
+        if (code & 1) != 0 { delta += step >> 2 }
         let signed = Int(state.predictor) + ((code & 8) != 0 ? -delta : delta)
         state.predictor = Int16(clamping: signed)
         state.stepIndex = min(max(state.stepIndex + indexTable[Int(code & 7)], 0), stepTable.count - 1)

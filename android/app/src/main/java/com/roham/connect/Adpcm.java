@@ -132,8 +132,8 @@ public final class Adpcm {
         int step = STEP_TABLE[Math.max(0, Math.min(STEP_TABLE.length - 1, state.stepIndex))];
         int delta = step >> 3;
         if ((code & 4) != 0) delta += step;
-        if ((code & 2) != 0) delta += step >> 2;
-        if ((code & 1) != 0) delta += step >> 4;
+        if ((code & 2) != 0) delta += step >> 1;
+        if ((code & 1) != 0) delta += step >> 2;
         int predictor = state.predictor + (((code & 8) != 0) ? -delta : delta);
         predictor = Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, predictor));
         state.predictor = predictor;

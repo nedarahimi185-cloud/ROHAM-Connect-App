@@ -27,8 +27,14 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build Android APK
-        working-directory: android
-        run: gradle :app:assembleRelease --no-daemon --stacktrace
+        run: |
+          set +e
+          cd android
+          gradle :app:assembleRelease --no-daemon --console=plain --stacktrace 2>&1 | tee ../android-build.log
+          code=${PIPESTATUS[0]}
+          echo "--- Android build diagnostics ---"
+          grep -nE "error:|FAILURE:|What went wrong|Execution failed|Could not find|Unresolved reference|symbol:" ../android-build.log | tail -120 || true
+          exit $code
 
       - name: Collect APK
         run: |
@@ -54,6 +60,7 @@ jobs:
       - name: Archive iOS app without signing
         run: |
           set -o pipefail
+          mkdir -p build
           xcodebuild \
             -project "ROHAM Connect.xcodeproj" \
             -scheme "ROHAM Connect" \
