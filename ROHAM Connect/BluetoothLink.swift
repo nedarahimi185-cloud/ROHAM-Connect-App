@@ -395,6 +395,7 @@ extension BluetoothLink: CBCentralManagerDelegate {
             }
         case .poweredOff:
             onDisconnected?()
+            onError?("Bluetooth is off")
         case .unauthorized:
             onError?("Bluetooth permission is off")
         case .unsupported:

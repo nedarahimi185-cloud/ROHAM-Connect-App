@@ -112,9 +112,9 @@ final class AppModel: ObservableObject {
             guard let self = self else { return }
             let lower = message.lowercased()
             if lower.contains("failed") || lower.contains("not available") || lower.contains("could not") {
-                self.lastError = message
+                self.lastError = L10n.t("audio_start_failed", self.language)
                 self.audioMode = .limited
-                self.audioDetail = message
+                self.audioDetail = L10n.t("limited_audio", self.language)
             }
         }
     }
@@ -188,7 +188,8 @@ final class AppModel: ObservableObject {
         }
         link.onError = { [weak self] message in
             DispatchQueue.main.async {
-                self?.lastError = message
+                guard let self = self else { return }
+                self.lastError = self.localizedLinkError(message)
             }
         }
 
@@ -222,8 +223,11 @@ final class AppModel: ObservableObject {
                 self.stopAudio()
             }
         }
-        callCoordinator.onError = { [weak self] message in
-            DispatchQueue.main.async { self?.lastError = message }
+        callCoordinator.onError = { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.lastError = L10n.t("call_failed", self.language)
+            }
         }
 
         notifications.onTap = { [weak self] address in
@@ -912,6 +916,23 @@ final class AppModel: ObservableObject {
         audioBridge.stop()
         audioMode = .off
         audioDetail = ""
+    }
+
+    private func localizedLinkError(_ message: String) -> String {
+        let lower = message.lowercased()
+        if lower.contains("bluetooth is off") {
+            return L10n.t("bluetooth_off", language)
+        }
+        if lower.contains("permission") {
+            return L10n.t("bluetooth_denied", language)
+        }
+        if lower.contains("not available") || lower.contains("not supported") {
+            return L10n.t("not_available", language)
+        }
+        if lower.contains("connect") {
+            return L10n.t("connection_lost", language)
+        }
+        return message
     }
 
     private func sendControl(_ json: JSON) {
