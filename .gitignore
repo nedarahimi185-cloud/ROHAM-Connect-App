@@ -2,3 +2,9 @@
 xcuserdata/
 build/
 DerivedData/
+.gradle/
+android/.gradle/
+android/local.properties
+android/app/build/
+*.iml
+.idea/
