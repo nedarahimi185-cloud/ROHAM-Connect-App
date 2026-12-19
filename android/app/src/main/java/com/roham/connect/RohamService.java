@@ -103,6 +103,13 @@ public final class RohamService extends Service {
             forgetPairing();
         } else if (ACTION_REFRESH.equals(action)) {
             telephony.updateDefaultDialer();
+            if (ble == null || !ble.isRunning()) {
+                if (ble != null) ble.stop();
+                ble = new BleServer(this, bleListener);
+                if (!ble.start()) {
+                    AppPrefs.setBridgeState(this, "error", "Bluetooth could not start");
+                }
+            }
             updateNotification();
         }
         return START_STICKY;

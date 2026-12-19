@@ -651,7 +651,13 @@ final class AppModel: ObservableObject {
         }
         guard var call = activeCall else { return }
         let incomingID = uuidForCallID(callString)
-        guard call.id == incomingID else { return }
+        if call.id != incomingID {
+            if call.outgoing && !number.isEmpty && call.number == number {
+                callIDMap[callString] = call.id
+            } else {
+                return
+            }
+        }
         call.number = number.isEmpty ? call.number : number
         call.name = name ?? call.name
         switch state {

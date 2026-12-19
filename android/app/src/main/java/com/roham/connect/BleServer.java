@@ -159,6 +159,10 @@ public final class BleServer {
         return bleName;
     }
 
+    public boolean isRunning() {
+        return running;
+    }
+
     public boolean isConnected() {
         return device != null;
     }
